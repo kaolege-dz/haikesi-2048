@@ -1,0 +1,22 @@
+# Build outputs
+游戏/build/
+游戏/dist/
+
+# Unlicensed or locally supplied background music
+创作/音乐/
+*.mp3
+*.mp4
+*.wma
+游戏/assets/audio/cache/
+
+# Local settings and temporary files
+*.ini
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+
+# IDE state
+.vs/
+.idea/
+.vscode/
