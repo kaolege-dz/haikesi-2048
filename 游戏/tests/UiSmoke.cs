@@ -32,6 +32,9 @@ internal static class UiSmoke
             overlayField.SetValue(form, Enum.Parse(overlayType, "Settings"));
             Application.DoEvents();
             Save(form, System.IO.Path.Combine(outDir, "smoke_settings.png"));
+            overlayField.SetValue(form, Enum.Parse(overlayType, "ResignConfirm"));
+            Application.DoEvents();
+            Save(form, System.IO.Path.Combine(outDir, "smoke_resign_confirm.png"));
             overlayField.SetValue(form, Enum.Parse(overlayType, "None"));
             e.StartRun();
             Application.DoEvents();

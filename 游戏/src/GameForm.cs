@@ -16,7 +16,7 @@ namespace Augment2048
         public const float VirtualWidth = 1440f;
         public const float VirtualHeight = 900f;
 
-        private enum OverlayKind { None, Settings, Codex }
+        private enum OverlayKind { None, Settings, Codex, ResignConfirm }
 
         private readonly GameEngine engine = new GameEngine();
         private readonly Timer frameTimer = new Timer();
@@ -70,6 +70,10 @@ namespace Augment2048
         public static readonly RectangleF SoundSliderRect = new RectangleF(500, 402, 430, 24);
         public static readonly RectangleF FullscreenToggleRect = new RectangleF(528, 500, 384, 54);
         public static readonly RectangleF SettingsCloseRect = new RectangleF(605, 638, 230, 56);
+
+        public static readonly RectangleF ResignPanel = new RectangleF(420, 240, 600, 370);
+        public static readonly RectangleF ResignConfirmRect = new RectangleF(488, 512, 220, 58);
+        public static readonly RectangleF ResignCancelRect = new RectangleF(732, 512, 220, 58);
 
         public static readonly RectangleF CodexPanel = new RectangleF(70, 42, 1300, 816);
         public static readonly RectangleF CodexCloseRect = new RectangleF(1206, 72, 118, 44);
@@ -341,6 +345,22 @@ namespace Augment2048
                     }
                 }
                 if (CodexCloseRect.Contains(p))
+                {
+                    audio.PlaySfx("click");
+                    overlay = OverlayKind.None;
+                }
+                return;
+            }
+            if (overlay == OverlayKind.ResignConfirm)
+            {
+                if (ResignConfirmRect.Contains(p))
+                {
+                    overlay = OverlayKind.None;
+                    engine.Resign();
+                    audio.SetMusicState(engine.State);
+                    audio.PlaySfx("defeat");
+                }
+                else if (ResignCancelRect.Contains(p))
                 {
                     audio.PlaySfx("click");
                     overlay = OverlayKind.None;
@@ -641,11 +661,12 @@ namespace Augment2048
                     audio.PlaySfx("error");
                 }
             }
-            if (ResignRect.Contains(p) && engine.CanResignNow())
+            if (ResignRect.Contains(p) && engine.State == ScreenState.Playing)
             {
-                engine.Resign();
-                audio.SetMusicState(engine.State);
-                audio.PlaySfx("defeat");
+                ClearItemSelection();
+                draggingSlider = -1;
+                overlay = OverlayKind.ResignConfirm;
+                audio.PlaySfx("click");
                 return;
             }
             if (selectedItem.HasValue) return;

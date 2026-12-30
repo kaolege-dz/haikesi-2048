@@ -51,6 +51,7 @@ namespace Augment2048
 
             if (overlay == OverlayKind.Settings) DrawSettingsOverlay(g);
             else if (overlay == OverlayKind.Codex) DrawCodexOverlay(g);
+            else if (overlay == OverlayKind.ResignConfirm) DrawResignConfirmOverlay(g);
 
             if (GameEngine.NowSeconds() < toastUntil && toastText.Length > 0)
             {
@@ -363,11 +364,13 @@ namespace Augment2048
             UiKit.DrawText(g, submitText, UiKit.Font(22, FontStyle.Bold), canSubmit ? Color.FromArgb(255, 250, 222) : Color.FromArgb(119, 94, 61),
                 SubmitRect, StringAlignment.Center, StringAlignment.Center);
 
-            if (engine.CanResignNow())
+            if (engine.State == ScreenState.Playing)
             {
                 bool hover = IsHover(ResignRect);
-                UiKit.FillStrokeRound(g, ResignRect, 10, hover ? Color.FromArgb(248, 162, 127) : UiKit.CoralSoft, UiKit.Coral, 2f);
-                UiKit.DrawText(g, "已无可用操作 · 认输并重开", UiKit.Font(13.5f, FontStyle.Bold), UiKit.Coral,
+                UiKit.Shadow(g, ResignRect, 9, 3, 70);
+                UiKit.FillStrokeRound(g, ResignRect, 10, hover ? Color.FromArgb(248, 162, 127) : Color.FromArgb(247, 205, 171), UiKit.Coral, 2f);
+                string resignLabel = engine.CanResignNow() ? "已无可用操作 · 认输并重开" : "投降并重开本局";
+                UiKit.DrawText(g, resignLabel, UiKit.Font(13.5f, FontStyle.Bold), UiKit.Coral,
                     ResignRect, StringAlignment.Center, StringAlignment.Center);
             }
         }

@@ -504,6 +504,27 @@ namespace Augment2048
             DrawSecondaryButton(g, ResultMenuRect, "返回主菜单", true);
         }
 
+        private void DrawResignConfirmOverlay(Graphics g)
+        {
+            DrawOverlay(g, 150);
+            DrawPanel(g, ResignPanel, true);
+            UiKit.DrawText(g, "确定要投降吗？", UiKit.Font(30, FontStyle.Bold), UiKit.Ink,
+                new RectangleF(ResignPanel.X + 30, ResignPanel.Y + 34, ResignPanel.Width - 60, 48), StringAlignment.Center, StringAlignment.Center);
+            UiKit.DrawWrapped(g, "确认后本局会立刻结束并进入失败结算，当前关卡、金币与道具都会失去。", UiKit.Font(17, FontStyle.Regular), UiKit.Muted,
+                new RectangleF(ResignPanel.X + 70, ResignPanel.Y + 106, ResignPanel.Width - 140, 70), StringAlignment.Center, StringAlignment.Near);
+            UiKit.DrawText(g, "注意：确认框打开期间倒计时仍在继续", UiKit.Font(15, FontStyle.Bold), UiKit.Coral,
+                new RectangleF(ResignPanel.X + 40, ResignPanel.Y + 198, ResignPanel.Width - 80, 34), StringAlignment.Center, StringAlignment.Center);
+
+            bool confirmHover = IsHover(ResignConfirmRect);
+            UiKit.Shadow(g, ResignConfirmRect, 12, 4, 90);
+            UiKit.FillRound(g, ResignConfirmRect, 11, Color.FromArgb(126, 48, 36));
+            UiKit.FillRound(g, new RectangleF(ResignConfirmRect.X + 3, ResignConfirmRect.Y + 3, ResignConfirmRect.Width - 6, ResignConfirmRect.Height - 8), 9,
+                confirmHover ? Color.FromArgb(224, 92, 67) : UiKit.Coral);
+            UiKit.DrawText(g, "确认投降", UiKit.Font(18, FontStyle.Bold), Color.FromArgb(255, 241, 205),
+                ResignConfirmRect, StringAlignment.Center, StringAlignment.Center);
+            DrawPrimaryButton(g, ResignCancelRect, "继续游戏", true);
+        }
+
         private void DrawSettingsGear(Graphics g)
         {
             bool hover = IsHover(SettingsGearRect);
