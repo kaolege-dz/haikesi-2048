@@ -551,7 +551,7 @@ namespace Augment2048
             UiKit.DrawText(g, ((int)Math.Round(settings.MusicVolume * 100)).ToString(), UiKit.NumberFont(18, FontStyle.Bold), UiKit.TealDark,
                 new RectangleF(830, 260, 100, 30), StringAlignment.Far, StringAlignment.Center);
             DrawPixelSlider(g, MusicSliderRect, settings.MusicVolume, UiKit.Teal);
-            UiKit.DrawText(g, audio.MusicAvailable ? ("已载入并顺序循环：" + audio.MusicSummary) : "未找到分类音乐文件", UiKit.Font(12, FontStyle.Regular), UiKit.Muted,
+            UiKit.DrawText(g, audio.MusicAvailable ? ("已载入并分类随机播放：" + audio.MusicSummary) : "未找到分类音乐文件", UiKit.Font(12, FontStyle.Regular), UiKit.Muted,
                 new RectangleF(500, 330, 430, 22), StringAlignment.Near, StringAlignment.Center);
 
             UiKit.DrawText(g, "音效音量", UiKit.Font(18, FontStyle.Bold), UiKit.Ink,

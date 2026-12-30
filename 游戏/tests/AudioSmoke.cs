@@ -50,7 +50,7 @@ internal static class AudioSmoke
         try
         {
             string baseDir = args.Length > 0 ? args[0] : ".";
-            using (AudioManager audio = new AudioManager(baseDir))
+            using (AudioManager audio = new AudioManager(baseDir, 2026))
             {
                 audio.SetVolumes(0.0, 0.0);
                 Check(audio.MusicAvailable, "music playlists loaded");
@@ -60,6 +60,19 @@ internal static class AudioSmoke
                 string menuTrack = audio.CurrentTrackName;
                 Check(audio.CurrentCategory == "主菜单" && menuTrack.StartsWith("主菜单"), "main menu starts menu playlist");
                 Check(StreamOpen(audio), "menu track opened on waveOut device");
+                var menuCycle = new System.Collections.Generic.HashSet<string>();
+                menuCycle.Add(menuTrack);
+                string previousMenu = menuTrack;
+                for (int i = 0; i < 2; i++)
+                {
+                    FinishCurrentTrackNow(audio);
+                    Check(audio.CurrentTrackName != previousMenu, "shuffle cycle does not immediately repeat menu track " + (i + 1));
+                    menuCycle.Add(audio.CurrentTrackName);
+                    previousMenu = audio.CurrentTrackName;
+                }
+                Check(menuCycle.Count == 3, "first shuffled menu cycle visits all three candidates exactly once");
+                FinishCurrentTrackNow(audio);
+                Check(audio.CurrentTrackName != previousMenu && audio.CurrentTrackName.StartsWith("主菜单"), "new menu shuffle cycle avoids immediate repeat");
 
                 audio.SetMusicState(ScreenState.Playing);
                 string gameTrack = audio.CurrentTrackName;
@@ -84,9 +97,9 @@ internal static class AudioSmoke
                 Check(audio.CurrentTrackName == firstFailure && StreamOpen(audio), "last track loops back to first and reopens audio");
 
                 audio.SetMusicState(ScreenState.MainMenu);
-                Check(audio.CurrentCategory == "主菜单" && audio.CurrentTrackName == menuTrack && StreamOpen(audio), "return to menu stops failure track and restarts menu playlist");
+                Check(audio.CurrentCategory == "主菜单" && audio.CurrentTrackName.StartsWith("主菜单") && StreamOpen(audio), "return to menu stops failure track and randomizes menu playlist start again");
                 audio.SetMusicState(ScreenState.Playing);
-                Check(audio.CurrentCategory == "游戏中" && audio.CurrentTrackName == gameTrack && StreamOpen(audio), "retry restarts game playlist from first track");
+                Check(audio.CurrentCategory == "游戏中" && audio.CurrentTrackName.StartsWith("游戏中") && StreamOpen(audio), "retry randomizes game playlist start without crossing candidates");
 
                 audio.PlaySfx("merge");
                 FieldInfo poolsField = typeof(AudioManager).GetField("sfxPools", BindingFlags.Instance | BindingFlags.NonPublic);

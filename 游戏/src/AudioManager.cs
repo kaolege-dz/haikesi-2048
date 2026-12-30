@@ -324,6 +324,8 @@ namespace Augment2048
         private readonly Dictionary<string, int> sfxCursor = new Dictionary<string, int>();
         private readonly Dictionary<string, List<string>> musicPlaylists = new Dictionary<string, List<string>>();
         private readonly Dictionary<string, WaveData> decodedMusic = new Dictionary<string, WaveData>();
+        private readonly Random random;
+        private readonly List<int> shuffleBag = new List<int>();
         private List<string> activePlaylist;
         private string activeCategory = "";
         private int activeTrackIndex;
@@ -355,7 +357,18 @@ namespace Augment2048
         }
 
         public AudioManager(string baseDirectory)
+            : this(baseDirectory, new Random())
         {
+        }
+
+        public AudioManager(string baseDirectory, int seed)
+            : this(baseDirectory, new Random(seed))
+        {
+        }
+
+        private AudioManager(string baseDirectory, Random randomSource)
+        {
+            random = randomSource;
             audioDirectory = Path.Combine(Path.GetFullPath(baseDirectory), "assets", "audio");
             cacheDirectory = Path.Combine(audioDirectory, "cache");
             LoadSoundEffects();
@@ -432,8 +445,40 @@ namespace Augment2048
             StopMusic();
             activeCategory = category;
             activePlaylist = next;
-            activeTrackIndex = 0;
-            if (activePlaylist.Count > 0) StartActiveTrack();
+            activeTrackIndex = -1;
+            shuffleBag.Clear();
+            if (activePlaylist.Count > 0)
+            {
+                activeTrackIndex = DrawNextTrackIndex();
+                StartActiveTrack();
+            }
+        }
+
+        private int DrawNextTrackIndex()
+        {
+            int count = activePlaylist.Count;
+            if (count <= 1) return 0;
+            if (shuffleBag.Count == 0)
+            {
+                for (int i = 0; i < count; i++) shuffleBag.Add(i);
+                for (int i = count - 1; i > 0; i--)
+                {
+                    int j = random.Next(i + 1);
+                    int t = shuffleBag[i];
+                    shuffleBag[i] = shuffleBag[j];
+                    shuffleBag[j] = t;
+                }
+                // Do not replay the previous song immediately when a new shuffled cycle begins.
+                if (activeTrackIndex >= 0 && shuffleBag[0] == activeTrackIndex)
+                {
+                    int t = shuffleBag[0];
+                    shuffleBag[0] = shuffleBag[shuffleBag.Count - 1];
+                    shuffleBag[shuffleBag.Count - 1] = t;
+                }
+            }
+            int picked = shuffleBag[0];
+            shuffleBag.RemoveAt(0);
+            return picked;
         }
 
         private void StopMusic()
@@ -454,7 +499,7 @@ namespace Augment2048
         {
             StopMusic();
             if (activePlaylist == null || activePlaylist.Count == 0) return;
-            if (activeTrackIndex < 0 || activeTrackIndex >= activePlaylist.Count) activeTrackIndex = 0;
+            if (activeTrackIndex < 0 || activeTrackIndex >= activePlaylist.Count) return;
             string cachePath = CachePathFor(activePlaylist[activeTrackIndex]);
             WaveData data;
             if (!decodedMusic.TryGetValue(cachePath, out data))
@@ -477,7 +522,7 @@ namespace Augment2048
             if (musicStream == null || activePlaylist == null || activePlaylist.Count == 0) return;
             if (musicStream.Update())
             {
-                activeTrackIndex = (activeTrackIndex + 1) % activePlaylist.Count;
+                activeTrackIndex = DrawNextTrackIndex();
                 StartActiveTrack();
             }
         }
